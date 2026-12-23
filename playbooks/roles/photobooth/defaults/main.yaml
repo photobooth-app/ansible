@@ -2,3 +2,10 @@
 photobooth_venv: "{{ ansible_facts.env.HOME }}/photobooth-venv"
 # Data directory used by the app to store images, logs, and config
 photobooth_persistent_data_mnt: "/mnt/data"
+# USB ethernet adapters (vendor:product) accepted on the restricted port, see `lsusb`
+restrict_usb_ethernet_ids:
+  - "0bda:8152" # Realtek RTL8152, 100 Mbit
+  - "0bda:8153" # Realtek RTL8153, 1 Gbit
+  - "0bda:8156" # Realtek RTL8156, 2.5 Gbit
+  - "0b95:1790" # ASIX AX88179, 1 Gbit
+  - "0b95:772b" # ASIX AX88772B, 100 Mbit

@@ -20,8 +20,8 @@ Also, you need the host computer setup to login the nodes/photobooth-devices usi
 You may want to check if all hosts in the inventory are online:
 
 ```sh
-ansible wigglenodes -i hosts.ini -m ping
-ansible photobooth -i hosts.ini -m ping
+ansible wigglenode -i inventories/hosts.ini -m ping
+ansible photobooth -i inventories/hosts.ini -m ping
 ```
 
 ```sh

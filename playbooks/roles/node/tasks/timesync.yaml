@@ -1,0 +1,76 @@
+# The camera synchronization compares the system clocks of the nodes, so they have to agree to a fraction of a millisecond.
+# The time server gets the time from the internet once after boot, if there is any, and runs on its own afterwards.
+# All others follow it. Without internet the time may be wrong, but it is the same on all nodes.
+
+- name: Install chrony # replaces systemd-timesyncd, which cannot serve the time to others
+  become: true
+  ansible.builtin.apt:
+    name: chrony
+    state: present
+    update_cache: false
+
+- name: Get the time from the internet once before chrony serves it
+  become: true
+  when: node_is_time_server
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/wigglecam-time-init.service
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      [Unit]
+      Description=Set the clock from the internet once, before it is served to the other wigglecam nodes
+      Wants=network-online.target
+      After=network-online.target
+      Before=chrony.service
+
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      # gives up without internet, the leading dash lets chrony start anyway
+      ExecStart=-/usr/sbin/chronyd -q -t {{ node_time_internet_timeout }} 'pool {{ node_time_internet_pool }} iburst'
+
+      [Install]
+      WantedBy=chrony.service
+  register: node_time_init_unit
+
+- name: Remove the internet time from nodes that follow the time server
+  become: true
+  when: not node_is_time_server
+  block:
+    - name: Disable the internet time service
+      ansible.builtin.systemd:
+        name: wigglecam-time-init.service
+        enabled: false
+      failed_when: false # not there on most nodes
+
+    - name: Delete the internet time service
+      ansible.builtin.file:
+        path: /etc/systemd/system/wigglecam-time-init.service
+        state: absent
+
+- name: Configure chrony
+  become: true
+  ansible.builtin.template:
+    src: chrony.conf.j2
+    dest: /etc/chrony/chrony.conf
+    owner: root
+    group: root
+    mode: "0644"
+  register: node_chrony_conf
+
+- name: Enable the internet time service on the time server
+  become: true
+  when: node_is_time_server
+  ansible.builtin.systemd:
+    name: wigglecam-time-init.service
+    enabled: true
+    daemon_reload: true
+
+- name: Enable chrony
+  become: true
+  ansible.builtin.systemd:
+    name: chrony.service
+    enabled: true
+    state: "{{ 'restarted' if node_chrony_conf is changed or node_time_init_unit is changed else 'started' }}"
+    daemon_reload: true

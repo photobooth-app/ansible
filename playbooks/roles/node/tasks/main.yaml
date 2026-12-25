@@ -8,6 +8,9 @@
 - name: Include installation tasks
   ansible.builtin.import_tasks: install.yaml
 
+- name: Include time synchronization tasks
+  ansible.builtin.import_tasks: timesync.yaml
+
 - name: Include systemd service tasks
   ansible.builtin.import_tasks: service.yaml
 

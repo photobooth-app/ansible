@@ -37,3 +37,11 @@ The versions to install are set in `playbooks/roles/photobooth/defaults/main.yam
 ansible-playbook playbooks/install_photobooth.yaml -i inventories/hosts.ini -e photobooth_version=10.0.0b3
 ansible-playbook playbooks/install_photobooth.yaml -i inventories/hosts.ini -e photobooth_version=github
 ```
+
+## Time of the camera nodes
+
+The camera synchronization needs the clocks of all nodes to agree. The node with `software_sync_role=server` is the time server for
+the others, exactly one node needs to have that role. After boot it gets the time from the internet once and waits up to 15 seconds
+for it. Without internet the time may be wrong, but it is the same on all nodes.
+
+The nodes find the time server by its inventory name with `.local` appended. Set `node_time_server` if that name is not reachable.

@@ -6,3 +6,15 @@ node_wigglecam_venv: "{{ ansible_facts.env.HOME }}/wigglecam-venv"
 node_data_dir: "{{ ansible_facts.env.HOME }}/wigglecam-data"
 # Service unit path for user services
 node_systemd_user_unit_dir: "{{ ansible_facts.env.HOME }}/.local/share/systemd/user"
+# The node that is the server for the camera synchronization is also the time server of the nodes
+node_is_time_server: "{{ software_sync_role == 'server' }}"
+# Name by which the nodes find the time server. The .local name works in networks without a DNS server also.
+node_time_server: >-
+  {{ groups['wigglenode'] | map('extract', hostvars) | selectattr('software_sync_role', 'equalto', 'server')
+  | map(attribute='inventory_hostname') | first }}.local
+# Time from the internet, asked by the time server once after boot
+node_time_internet_pool: 2.debian.pool.ntp.org
+# Seconds to wait for the time from the internet, counted from when the network is up
+node_time_internet_timeout: 15
+# Seconds the camera waits at most for the clock
+node_time_sync_timeout: 45

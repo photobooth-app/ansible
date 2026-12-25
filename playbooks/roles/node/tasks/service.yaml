@@ -21,6 +21,12 @@
       Type=simple
       Restart=always
       WorkingDirectory={{ node_data_dir }}
+      # Start the camera once the clock is set, it must not jump while the cameras are synchronized. Start anyway after a while.
+      {% if node_is_time_server %}
+      ExecStartPre=-/usr/bin/timeout {{ node_time_sync_timeout }} /bin/sh -c 'until systemctl is-active -q chrony.service; do sleep 0.5; done'
+      {% else %}
+      ExecStartPre=-/usr/bin/chronyc -n waitsync {{ node_time_sync_timeout }} 0.001 0 1
+      {% endif %}
       ExecStart={{ node_wigglecam_venv }}/bin/wigglecam-node --camera {{ camera }} --device-id {{ device_id }}
 
       [Install]

@@ -1,0 +1,12 @@
+# {{ ansible_managed }}
+{% if node_is_time_server %}
+# Serves its own clock, there is no other source on purpose: a clock corrected while running disturbs the cameras.
+# wigglecam-time-init.service sets it once after boot.
+local stratum 8
+allow
+{% else %}
+# Follow the time server only and ask it often, the clocks of the nodes drift apart by some microseconds per second.
+server {{ node_time_server }} iburst minpoll 1 maxpoll 3
+# Jump if the time server was restarted with another time, small errors are corrected smoothly.
+makestep 0.1 -1
+{% endif %}

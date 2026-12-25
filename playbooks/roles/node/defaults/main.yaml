@@ -1,5 +1,5 @@
 # Version on the nodes, needs to fit to the wigglecam version required by the photobooth-app
-node_wigglecam_version: "0.5.0b1"
+node_wigglecam_version: "0.5.0b2"
 # Path to the dedicated venv for wigglecam
 node_wigglecam_venv: "{{ ansible_facts.env.HOME }}/wigglecam-venv"
 # Data directory used by the app to store images, logs, and config

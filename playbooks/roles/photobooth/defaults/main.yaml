@@ -1,4 +1,6 @@
-# Path to the dedicated venv for wigglecam
+# Version of the photobooth-app from PyPI or 'github' to install the main branch from GitHub
+photobooth_version: "9.2.2"
+# Path to the dedicated venv for the photobooth-app
 photobooth_venv: "{{ ansible_facts.env.HOME }}/photobooth-venv"
 # Data directory used by the app to store images, logs, and config
 photobooth_persistent_data_mnt: "/mnt/data"

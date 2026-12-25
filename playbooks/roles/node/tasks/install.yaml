@@ -14,7 +14,7 @@
 
 - name: Install wigglecam into a dedicated venv
   ansible.builtin.pip:
-    name: "wigglecam[node]"
+    name: "wigglecam[node]=={{ node_wigglecam_version }}"
     # name: "wigglecam[node] @ git+https://github.com/photobooth-app/wigglecam.git"
     state: "forcereinstall"
     virtualenv: "{{ node_wigglecam_venv }}"

@@ -29,3 +29,11 @@ ansible-playbook playbooks/install_nodes.yaml -i inventories/hosts.ini
 ansible-playbook playbooks/install_photobooth.yaml -i inventories/hosts.ini
 ansible-playbook playbooks/install_photobooth.yaml -i inventories/hosts.ini --limit photobooth-wigglecam
 ```
+
+The versions to install are set in `playbooks/roles/photobooth/defaults/main.yaml` (`photobooth_version`) and
+`playbooks/roles/node/defaults/main.yaml` (`node_wigglecam_version`). To install another one once:
+
+```sh
+ansible-playbook playbooks/install_photobooth.yaml -i inventories/hosts.ini -e photobooth_version=10.0.0b3
+ansible-playbook playbooks/install_photobooth.yaml -i inventories/hosts.ini -e photobooth_version=github
+```
